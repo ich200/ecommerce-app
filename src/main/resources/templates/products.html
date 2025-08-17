@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Produits</title>
+</head>
+<body>
+<main th:fragment="main">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Produits</h2>
+        <a class="btn btn-primary btn-lg" th:href="@{/products/new}">+ Nouveau produit</a>
+    </div>
+    <form class="input-group mb-4" th:action="@{/products}" method="get">
+        <input type="text" class="form-control" placeholder="Rechercher par nom" name="keyword" th:value="${keyword}">
+        <button class="btn btn-outline-primary" type="submit">Rechercher</button>
+    </form>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col" th:each="p : ${pageProducts.content}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${p.name}">Nom Produit</h5>
+                    <p class="card-text">Prix : <strong th:text="${p.price}"></strong> €</p>
+                    <p class="card-text">Stock : <strong th:text="${p.quantity}"></strong></p>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <a class="btn btn-sm btn-warning" th:href="@{/products/edit(id=${p.id})}">Éditer</a>
+                    <form th:action="@{/products/delete}" method="get" onsubmit="return confirm('Supprimer ce produit ?')">
+                        <input type="hidden" name="id" th:value="${p.id}"/>
+                        <input type="hidden" name="page" th:value="${currentPage}"/>
+                        <input type="hidden" name="keyword" th:value="${keyword}"/>
+                        <button class="btn btn-sm btn-danger" type="submit">Supprimer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${pageProducts.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/products(page=${pageProducts.number-1},keyword=${keyword})}">Précédent</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, pageProducts.totalPages-1)}"
+                th:classappend="${i}==${pageProducts.number} ? 'active'">
+                <a class="page-link" th:text="${i+1}" th:href="@{/products(page=${i},keyword=${keyword})}"></a>
+            </li>
+            <li class="page-item" th:classappend="${pageProducts.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/products(page=${pageProducts.number+1},keyword=${keyword})}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+</body>
+</html>
